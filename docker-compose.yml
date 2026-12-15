@@ -1,0 +1,48 @@
+# Local stand-in for AegisMesh: Postgres + S3 (MinIO) + an OIDC provider (Keycloak).
+# Not yet exercised on this machine (Docker was not installed when it was written).
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: smcookbook
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d smcookbook"]
+      interval: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio12345
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports: ["8081:8080"]
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    profiles: ["full"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://app:app@postgres:5432/smcookbook
+      OIDC_ISSUER: http://keycloak:8080/realms/smcookbook
+    ports: ["8080:8080"]
+
+volumes:
+  pgdata:
+  miniodata:

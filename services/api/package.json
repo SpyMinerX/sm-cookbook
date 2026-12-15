@@ -1,0 +1,30 @@
+{
+  "name": "@sm/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/server.mjs --sourcemap --packages=external --alias:@sm/shared=../../packages/shared/src/index.ts --alias:@sm/db=../../packages/db/src/index.ts",
+    "start": "node --enable-source-maps dist/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "@hono/zod-validator": "^0.9.1",
+    "@sm/db": "*",
+    "@sm/shared": "*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

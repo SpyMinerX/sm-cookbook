@@ -1,0 +1,20 @@
+{
+  "name": "sm-cookbook",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run dev -w @sm/api",
+    "db:generate": "npm run generate -w @sm/db",
+    "db:migrate": "npm run migrate -w @sm/db",
+    "mobile": "npm run start -w mobile"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
